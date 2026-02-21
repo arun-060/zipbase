@@ -42,7 +42,7 @@ public class JWTService {
 
     public static String getUserIdFromToken(String token) {
         Claims claims = validateToken(token);
-        return claims != null ? claims.getId() : null;
+        return claims != null ? claims.get("userId", String.class) : null;
     }
 
 }
