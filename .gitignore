@@ -38,3 +38,5 @@ build/
 ### Mac OS ###
 .DS_Store
 zipbase.db
+/data/zipbase.db-shm
+/data/zipbase.db-wal
