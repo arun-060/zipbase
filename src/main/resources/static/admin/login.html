@@ -167,7 +167,7 @@
                     }
                     localStorage.setItem('zipbase_token', data.token);
                     localStorage.setItem('zipbase_user', JSON.stringify(data.user));
-                    window.location.href = '/admin/dashboard.html';
+                    window.location.href = '/_/dashboard';
                 } catch (err) {
                     this.error = 'Network error. Please try again.';
                 } finally {

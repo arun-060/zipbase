@@ -1,6 +1,7 @@
 package org.example;
 
 import io.javalin.Javalin;
+import io.javalin.http.Context;
 import io.javalin.http.staticfiles.Location;
 import org.example.auth.AuthController;
 import org.example.config.Database;
@@ -14,6 +15,27 @@ import java.sql.Statement;
 import java.util.Map;
 
 public class Main {
+
+    // Helper method with error handling
+    private static void serveHtml(Context ctx, String filename) {
+        try {
+            InputStream is = Main.class.getResourceAsStream("/static/admin/" + filename);
+            if (is == null) {
+                // File not found - show error
+                ctx.status(404).result("File not found: " + filename);
+                System.err.println("❌ File not found: /static/admin/" + filename);
+                System.err.println("Make sure file exists at: src/main/resources/static/admin/" + filename);
+                return;
+            }
+            String html = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            ctx.html(html);
+        } catch (Exception e) {
+            ctx.status(500).result("Error loading file: " + e.getMessage());
+            System.err.println("❌ Error: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
     public static void main(String[] args) {
         Database.init();
 
@@ -29,24 +51,10 @@ public class Main {
             });
         }).start(8080);
 
-        // Admin UI routes
-        app.get("/_", ctx -> {
-            InputStream is = Main.class.getResourceAsStream("/static/admin/login.html");
-            String html = new String(is.readAllBytes(), StandardCharsets.UTF_8);
-            ctx.html(html);
-        });
-
-        app.get("/_/", ctx -> {
-            InputStream is = Main.class.getResourceAsStream("/static/admin/login.html");
-            String html = new String(is.readAllBytes(), StandardCharsets.UTF_8);
-            ctx.html(html);
-        });
-
-        app.get("/_/dashboard", ctx -> {
-            InputStream is = Main.class.getResourceAsStream("/static/admin/dashboard.html");
-            String html = new String(is.readAllBytes(), StandardCharsets.UTF_8);
-            ctx.html(html);
-        });
+        // Admin UI routes - using helper method
+        app.get("/_", ctx -> serveHtml(ctx, "login.html"));
+        app.get("/_/", ctx -> serveHtml(ctx, "login.html"));
+        app.get("/_/dashboard", ctx -> serveHtml(ctx, "dashboard.html"));
 
         // API routes
         app.get("/health", ctx -> {
